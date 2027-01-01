@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* Brand theme. Change a value here and the whole site follows. */
+@theme {
+  --color-ink: #101211;
+  --color-panel: #181b19;
+  --color-well: #0b0d0c;
+  --color-line: #2b312d;
+  --color-line-strong: #6b776f;
+  --color-fg: #f3f6f4;
+  --color-muted: #a7b1ab;
+  --color-brand: #1fc767;
+  --color-brand-ink: #04140a;
+  --color-danger: #ff8f85;
+
+  --font-display: var(--font-montserrat), sans-serif;
+  --font-sans: var(--font-mulish), sans-serif;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  button, select { cursor: pointer; }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+  .section { padding-block: clamp(4.5rem, 9vw, 8rem); }
+  .title { font-size: clamp(1.9rem, 4vw, 3rem); }
+  .page-title { font-size: clamp(2.4rem, 6vw, 4.25rem); font-weight: 800; }
+  .lead { color: var(--color-muted); font-size: 1.125rem; max-width: 58ch; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    padding: 0.6rem 1.4rem;
+    border: 2px solid var(--color-brand);
+    border-radius: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease-out-soft);
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+  .btn-fill { background: var(--color-brand); color: var(--color-brand-ink); }
+  .btn-fill:hover { background: #3ddb80; border-color: #3ddb80; }
+  .btn-line:hover { background: var(--color-brand); color: var(--color-brand-ink); }
+
+  .input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.7rem;
+    background: var(--color-well);
+    color: var(--color-fg);
+    font: inherit;
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.75rem;
+    background: var(--color-well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7b1ab' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 1.1rem;
+  }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
