@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/solutions", "/about", "/contact", "/start-a-project", "/privacy"];
+const pages = ["/", "/solutions", "/projects", "/projects/precision-grip", "/projects/motor-diagnostics", "/projects/aisle-navigation", "/about", "/contact", "/start-a-project", "/privacy"];
 
 for (const path of pages) {
   test(`${path} loads, fits the screen and logs no errors`, async ({ page }) => {
@@ -16,6 +16,31 @@ for (const path of pages) {
     expect(errors).toEqual([]);
   });
 }
+
+test("concept and symptom selections carry over into an editable project brief", async ({ page }) => {
+  await page.goto("/projects");
+  await page.getByRole("link", { name: /Precision gripper/ }).click();
+  await page.getByRole("link", { name: "Discuss a similar project" }).click();
+  await expect(page.locator("#area")).toHaveValue("mechanical");
+  await page.goto("/solutions");
+  await page.getByRole("button", { name: /resets or drops/ }).click();
+  await page.getByRole("link", { name: "Start a brief" }).click();
+  await expect(page.locator("#area")).toHaveValue("electronics");
+  await page.locator("#area").selectOption("unsure");
+  await expect(page.locator("#area")).toHaveValue("unsure");
+});
+
+test("arm inspection explains individual parts and returns to the live view", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("#top img")).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Elbow joint" }).click();
+  await expect(page.getByText(/Bending this joint/)).toBeVisible();
+  await page.getByRole("button", { name: "3D view" }).click();
+  await expect(page.getByRole("button", { name: "Elbow joint" })).toHaveCount(0);
+  await expect(page.locator("#top img")).toHaveCSS("opacity", "0");
+});
 
 test("unknown pages show the not found page", async ({ page }) => {
   const response = await page.goto("/nope");
@@ -92,10 +117,11 @@ test("the 3D arm loads and follows the mouse", async ({ page, isMobile }) => {
   await expect(scene).toHaveAttribute("data-3d", "ready");
   await expect(scene.locator("canvas")).toBeVisible();
   if (isMobile) return;
-  await page.mouse.move(150, 250);
+  const rect = (await scene.boundingBox())!;
+  await page.mouse.move(rect.x + rect.width * 0.2, rect.y + rect.height * 0.35);
   await page.waitForTimeout(2000);
   const left = await scene.screenshot();
-  await page.mouse.move(560, 600);
+  await page.mouse.move(rect.x + rect.width * 0.8, rect.y + rect.height * 0.7);
   await page.waitForTimeout(2000);
   expect(left.equals(await scene.screenshot())).toBe(false);
 });
@@ -105,6 +131,24 @@ test("the 3D robot loads when scrolled to", async ({ page }) => {
   await expect(page.locator("#stack canvas")).toHaveCount(0);
   await page.locator("#stack").scrollIntoViewIfNeeded();
   await expect(page.locator("#stack [data-3d]")).toHaveAttribute("data-3d", "ready");
+});
+
+test("reduced motion holds the arm still and keeps the layers selectable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const scene = page.locator('#top [data-3d="ready"]');
+  await expect(scene).toBeVisible();
+  const still = await scene.screenshot();
+  await scene.hover();
+  await page.waitForTimeout(300);
+  expect(still.equals(await scene.screenshot())).toBe(true);
+  const robot = page.locator('#stack [data-3d="ready"] canvas');
+  await page.locator("#stack").scrollIntoViewIfNeeded();
+  await expect(robot).toBeVisible();
+  const first = await robot.screenshot();
+  await page.getByRole("tab", { name: "Mechanical hardware" }).click();
+  await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Mechanical hardware" })).toBeVisible();
+  expect(first.equals(await robot.screenshot())).toBe(false);
 });
 
 test("still pictures stay when 3D is unavailable", async ({ page }) => {
@@ -117,6 +161,10 @@ test("still pictures stay when 3D is unavailable", async ({ page }) => {
     await expect(page.locator(`${section} [data-3d="flat"] img`)).toBeVisible();
     await expect(page.locator(`${section} canvas`)).toHaveCount(0);
   }
+  await page.getByRole("tab", { name: "Electronics & firmware" }).click();
+  const poster = page.locator("#stack img");
+  await expect(poster).toHaveAttribute("src", "/3d/robot-electronics.webp");
+  await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("security headers are set", async ({ request }) => {

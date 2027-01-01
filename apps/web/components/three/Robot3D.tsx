@@ -2,9 +2,10 @@
 
 import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
-import { CanvasTexture, type Group, MathUtils, SRGBColorSpace } from "three";
-import { Box, brandColor, Glow, Rod, Stage } from "./Stage";
+import { type ReactNode, useLayoutEffect, useEffect, useMemo, useRef } from "react";
+import { CanvasTexture, type Group, type InstancedMesh, Object3D, MathUtils, SRGBColorSpace } from "three";
+import { Box, brandColor, Glow, Metal, Rod, Stage } from "./Stage";
+import { alloy, Bolts, graphite, rubber, shell } from "./Hardware";
 
 export type RobotProps = { active: string; onSelect: (id: string) => void };
 
@@ -27,17 +28,60 @@ function Trim({ on, width, depth, y = 0 }: { on: boolean; width: number; depth: 
   );
 }
 
+function Wheel() {
+  const tread = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const block = new Object3D();
+    for (let i = 0; i < 30; i++) {
+      const angle = i * Math.PI / 15;
+      block.position.set(-0.332 * Math.sin(angle), 0.332 * Math.cos(angle), 0);
+      block.rotation.z = angle;
+      block.updateMatrix();
+      tread.current!.setMatrixAt(i, block.matrix);
+    }
+    tread.current!.instanceMatrix.needsUpdate = true;
+  }, []);
+  return (
+    <>
+      <Rod radius={0.33} length={0.25} axis="z" {...rubber} />
+      <instancedMesh ref={tread} args={[undefined, undefined, 30]}>
+        <boxGeometry args={[0.05, 0.034, 0.237]} />
+        <Metal {...rubber} />
+      </instancedMesh>
+      <Rod radius={0.243} length={0.261} axis="z" {...graphite} />
+      <Rod radius={0.207} length={0.276} axis="z" {...alloy} />
+      <Rod radius={0.166} length={0.286} axis="z" {...graphite} />
+      <group position={[0, 0, 0.145]}><Bolts radius={0.124} size={0.018} count={6} /></group>
+      <Rod radius={0.078} length={0.31} axis="z" {...alloy} />
+      <Rod radius={0.052} length={0.32} axis="z" {...graphite} />
+    </>
+  );
+}
+
+function Mounts({ y }: { y: number }) {
+  return [-0.99, 0.99].flatMap((x) => [-0.55, 0.55].map((z) => (
+    <group key={x + "/" + z} position={[x, y, z]}>
+      <Rod radius={0.058} length={0.082} {...alloy} />
+      <Rod radius={0.028} length={0.084} {...rubber} />
+    </group>
+  )));
+}
+
 function Mechanical({ on }: { on: boolean }) {
   return (
     <>
-      <Box size={[2.5, 0.32, 1.6]} radius={0.1} color="#39413c" />
-      <Box size={[0.16, 0.2, 1.3]} position={[1.3, -0.03, 0]} radius={0.06} color="#141716" metalness={0.2} roughness={0.7} />
-      <Trim on={on} width={2.51} depth={1.61} />
-      {[-0.78, 0.78].flatMap((x) => [-0.88, 0.88].map((z) => (
-        <group key={`${x}${z}`} position={[x, -0.16, z]}>
-          <Rod radius={0.34} length={0.24} axis="z" color="#131514" metalness={0.05} roughness={0.85} />
-          <Rod radius={0.19} length={0.27} axis="z" color="#7b8780" />
-          <Rod radius={0.07} length={0.3} axis="z" color="#232826" />
+      <Box size={[2.5, 0.32, 1.6]} radius={0.1} {...graphite} />
+      <Box size={[2.42, 0.099, 1.55]} position={[0, 0.155, 0]} radius={0.045} {...shell} />
+      <Mounts y={0.208} />
+      <Box size={[2.27, 0.045, 0.84]} position={[0, 0.2, 0]} radius={0.02} {...alloy} />
+      <Box size={[0.16, 0.2, 1.3]} position={[1.3, -0.03, 0]} radius={0.06} {...rubber} />
+      {[-0.45, 0.45].map((z) => (
+        <Box key={z} size={[0.025, 0.047, 0.235]} position={[1.38, -0.03, z]} radius={0.012}><Glow on={on} /></Box>
+      ))}
+      <Trim on={on} width={2.51} depth={1.61} y={0.056} />
+      {[-0.78, 0.78].flatMap((x) => [-0.89, 0.89].map((z) => (
+        <group key={x + "/" + z} position={[x, -0.16, z]} rotation={[0, z < 0 ? Math.PI : 0, 0]}>
+          <Wheel />
         </group>
       )))}
     </>
@@ -47,15 +91,30 @@ function Mechanical({ on }: { on: boolean }) {
 function Electronics({ on }: { on: boolean }) {
   return (
     <>
-      <Box size={[2.2, 0.07, 1.36]} radius={0.03} color="#0f4a28" metalness={0.2} roughness={0.55} />
+      <Box size={[2.2, 0.07, 1.36]} radius={0.03} color="#095538" metalness={0.26} roughness={0.48} />
       <Trim on={on} width={2.21} depth={1.37} />
-      <Box size={[0.86, 0.26, 0.96]} position={[-0.58, 0.17, 0]} radius={0.05} color="#1b1f1d" metalness={0.4} roughness={0.5} />
-      <Box size={[0.87, 0.07, 0.97]} position={[-0.58, 0.19, 0]} radius={0.02} color="#c9a24a" metalness={0.5} />
-      <Box size={[0.42, 0.06, 0.42]} position={[0.34, 0.07, -0.16]} radius={0.01} color="#0b0d0c" metalness={0.4} />
-      <Box size={[0.26, 0.05, 0.16]} position={[0.84, 0.06, -0.3]} radius={0.01} color="#0b0d0c" metalness={0.4} />
-      <Box size={[0.16, 0.05, 0.26]} position={[0.84, 0.06, 0.1]} radius={0.01} color="#0b0d0c" metalness={0.4} />
-      {[0.14, 0.32, 0.5].map((x) => <Rod key={x} radius={0.06} length={0.19} position={[x, 0.12, 0.42]} color="#aab4ae" />)}
-      <Box size={[0.14, 0.13, 0.42]} position={[1.0, 0.09, 0.42]} radius={0.02} color="#e9eeeb" metalness={0} roughness={0.6} />
+      <Mounts y={0.037} />
+      <Box size={[0.82, 0.18, 0.91]} position={[-0.53, 0.115, 0]} radius={0.035} {...graphite} />
+      <Box size={[0.83, 0.036, 0.92]} position={[-0.53, 0.14, 0]} radius={0.014} color="#c69a56" metalness={0.65} />
+      {Array.from({ length: 10 }, (_, i) => (
+        <Box key={i} size={[0.047, 0.096, 0.83]} position={[-0.88 + i * 0.078, 0.246, 0]} radius={0.009} {...alloy} />
+      ))}
+      <Box size={[0.44, 0.05, 0.44]} position={[0.3, 0.059, -0.168]} radius={0.01} {...graphite} />
+      <Box size={[0.33, 0.025, 0.33]} position={[0.3, 0.091, -0.168]} radius={0.01} {...rubber} />
+      {[0.16, 0.28, 0.4, 0.52, 0.64].map((x) => (
+        <Box key={x} size={[0.014, 0.005, 0.32]} position={[x, 0.036, 0.16]} radius={0.002} color="#b48b43" />
+      ))}
+      {[-0.27, -0.05, 0.17].map((z) => (
+        <Box key={z} size={[0.3, 0.088, 0.16]} position={[0.84, 0.078, z]} radius={0.014} {...graphite} />
+      ))}
+      {[0.1, 0.29, 0.48].map((x) => (
+        <group key={x} position={[x, 0.135, 0.42]}>
+          <Rod radius={0.077} length={0.19} {...alloy} />
+          <Rod radius={0.079} length={0.125} {...graphite} />
+        </group>
+      ))}
+      <Box size={[0.22, 0.148, 0.31]} position={[1, 0.103, 0.38]} radius={0.02} {...alloy} />
+      <Box size={[0.02, 0.085, 0.247]} position={[1.11, 0.103, 0.38]} radius={0.01} {...rubber} />
     </>
   );
 }
@@ -63,24 +122,37 @@ function Electronics({ on }: { on: boolean }) {
 function Autonomy({ on, spin }: { on: boolean; spin: React.RefObject<Group | null> }) {
   return (
     <>
-      <Box size={[2.3, 0.1, 1.44]} radius={0.05} color="#2c322f" />
+      <Box size={[2.3, 0.108, 1.44]} radius={0.045} {...graphite} />
+      <Box size={[2.25, 0.034, 1.39]} position={[0, 0.058, 0]} radius={0.017} {...alloy} />
       <Trim on={on} width={2.31} depth={1.45} />
-      <group position={[-0.35, 0, 0]}>
-        <Rod radius={0.34} length={0.12} position={[0, 0.11, 0]} color="#3b433e" />
+      <Mounts y={0.076} />
+      <group position={[-0.3, 0.022, 0]}>
+        <Rod radius={0.374} length={0.112} position={[0, 0.11, 0]} {...graphite} />
+        <Rod radius={0.324} length={0.03} position={[0, 0.17, 0]} {...alloy} />
         <group ref={spin} position={[0, 0.27, 0]}>
-          <Rod radius={0.28} length={0.2} color="#0d0f0e" metalness={0.5} roughness={0.15} />
-          <Box size={[0.03, 0.09, 0.2]} position={[0.275, 0, 0]} radius={0.01}><Glow /></Box>
+          <Rod radius={0.297} length={0.175} color="#071416" metalness={0.52} roughness={0.11} />
+          {[1, -1].map((side) => (
+            <Box key={side} size={[0.032, 0.054, 0.126]} position={[side * 0.29, 0, 0]} radius={0.01}><Glow /></Box>
+          ))}
         </group>
-        <Rod radius={0.29} length={0.05} position={[0, 0.39, 0]} color="#4a544e" />
+        <Rod radius={0.318} length={0.055} position={[0, 0.38, 0]} {...shell} />
+        <Rod radius={0.22} length={0.02} position={[0, 0.416, 0]} {...graphite} />
       </group>
-      <Box size={[0.18, 0.22, 0.86]} position={[0.92, 0.17, 0]} radius={0.06} color="#3b433e" />
-      {[-0.27, 0.27].map((z) => (
-        <group key={z} position={[1.02, 0.17, z]}>
-          <Rod radius={0.08} length={0.05} axis="x" color="#050606" metalness={0.9} roughness={0.08} />
-          <Rod radius={0.03} length={0.06} axis="x"><Glow /></Rod>
+      <Box size={[0.22, 0.27, 0.91]} position={[0.87, 0.202, 0]} radius={0.065} {...shell} />
+      <Box size={[0.065, 0.223, 0.86]} position={[0.982, 0.202, 0]} radius={0.032} {...graphite} />
+      {[-0.262, 0.262].map((z) => (
+        <group key={z} position={[1.02, 0.202, z]}>
+          <Rod radius={0.097} length={0.052} axis="x" {...alloy} />
+          <Rod radius={0.079} length={0.069} axis="x" color="#050606" metalness={0.73} roughness={0.08} />
+          <Rod radius={0.037} length={0.071} axis="x"><Glow /></Rod>
         </group>
       ))}
-      {[-0.55, 0.55].map((z) => <Rod key={z} radius={0.022} length={0.42} position={[-0.98, 0.25, z]} color="#131514" />)}
+      {[-0.4, 0.4].map((z) => (
+        <group key={z} position={[-0.93, 0.26, z]}>
+          <Rod radius={0.032} length={0.404} {...rubber} />
+          <Rod radius={0.055} length={0.129} position={[0, -0.124, 0]} {...graphite} />
+        </group>
+      ))}
     </>
   );
 }
@@ -92,9 +164,9 @@ function useScreen() {
     canvas.width = 640;
     canvas.height = 400;
     const c = canvas.getContext("2d")!;
-    c.fillStyle = "#07100b";
+    c.fillStyle = "#0e1915";
     c.fillRect(0, 0, 640, 400);
-    c.strokeStyle = "#163323";
+    c.strokeStyle = "#214535";
     c.lineWidth = 2;
     for (let x = 0; x <= 640; x += 40) c.strokeRect(x, -5, 0, 410);
     for (let y = 0; y <= 400; y += 40) c.strokeRect(-5, y, 650, 0);
@@ -122,10 +194,12 @@ function Software({ on }: { on: boolean }) {
   const screen = useScreen();
   return (
     <>
-      <Box size={[2.4, 0.2, 1.52]} radius={0.09} color="#39413c" />
+      <Box size={[2.4, 0.2, 1.52]} radius={0.09} {...graphite} />
+      <Box size={[2.375, 0.084, 1.496]} position={[0, 0.083, 0]} radius={0.042} {...shell} />
+      <Mounts y={0.099} />
       <Trim on={on} width={2.41} depth={1.53} />
-      <Box size={[1.72, 0.05, 1.14]} position={[0, 0.115, 0]} radius={0.02} color="#0b0d0c" metalness={0.5} roughness={0.25} />
-      <mesh position={[0, 0.144, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <Box size={[1.78, 0.072, 1.18]} position={[0, 0.115, 0]} radius={0.02} color="#0b0d0c" metalness={0.5} roughness={0.25} />
+      <mesh position={[0, 0.153, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[1.6, 1]} />
         <meshBasicMaterial map={screen} toneMapped={false} />
       </mesh>
@@ -172,7 +246,9 @@ function Robot({ active, onSelect }: RobotProps) {
     const delta = Math.min(elapsed, 0.05);
     const ease = (from: number, to: number, speed: number) => (reduced || !started.current ? to : MathUtils.damp(from, to, speed, delta));
     const chosen = ORDER.indexOf(active);
-    let height = -((ORDER.length - 1) * GAP) / 2 - EXTRA;
+    // Centre the stack even when only one gap expands at the top or bottom.
+    const gaps = chosen === 0 || chosen === ORDER.length - 1 ? 1 : 2;
+    let height = -((ORDER.length - 1) * GAP + gaps * EXTRA) / 2;
     ORDER.forEach((_, index) => {
       if (index) height += GAP + (index === chosen || index - 1 === chosen ? EXTRA : 0);
       const layer = layers.current[index];
@@ -217,7 +293,7 @@ function Robot({ active, onSelect }: RobotProps) {
 
 export default function Robot3D({ onReady, ...props }: RobotProps & { onReady: () => void }) {
   return (
-    <Stage camera={[0, 3.1, 7.4]} lookAt={[0, 0, 0]} onReady={onReady}>
+    <Stage camera={[0, 3.05, 7.83]} lookAt={[0, -0.135, 0]} onReady={onReady}>
       <Robot {...props} />
     </Stage>
   );

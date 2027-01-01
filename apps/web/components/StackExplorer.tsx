@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { type KeyboardEvent, useState } from "react";
 import { RobotLayers } from "@/components/RobotLayers";
+import { Icon } from "./Icon";
 import { solutions } from "@/content/solutions";
 
 /** Exploded view of a robot's four layers. Choosing a tab or a layer shows what we build there. */
@@ -22,8 +23,8 @@ export function StackExplorer() {
   };
 
   return (
-    <div className="grid items-center gap-10 lg:gap-6 lg:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)_minmax(0,20rem)]">
-      <div role="tablist" aria-label="Robot layers" aria-orientation="vertical" onKeyDown={onKey} className="grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="grid items-center gap-10 lg:gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_minmax(0,20rem)]">
+      <div role="tablist" aria-label="Robot layers" aria-orientation="vertical" onKeyDown={onKey} className="grid grid-cols-2 lg:grid-cols-1">
         {solutions.map((solution, index) => (
           <button
             key={solution.id}
@@ -34,9 +35,9 @@ export function StackExplorer() {
             aria-controls="stack-panel"
             tabIndex={index === active ? 0 : -1}
             onClick={() => setActive(index)}
-            className="rounded-xl px-4 py-3 text-left text-[0.95rem] font-display font-semibold text-muted transition-colors hover:text-fg aria-selected:bg-panel aria-selected:text-brand"
+            className="layer-choice"
           >
-            {solution.name}
+            <Icon name={solution.id} size={21} />{solution.name}
           </button>
         ))}
       </div>
@@ -47,7 +48,7 @@ export function StackExplorer() {
           active={current.id}
           onSelect={(id) => setActive(solutions.findIndex((solution) => solution.id === id))}
         />
-        <p className="text-center text-sm text-muted">Drag to turn the robot. Click a layer to choose it.</p>
+        <p className="robot-hint text-center text-sm text-muted">Drag to rotate. Select a layer to explore.</p>
       </div>
 
       <div id="stack-panel" role="tabpanel" aria-labelledby={`tab-${current.id}`} className="lg:min-h-[22rem]">
@@ -59,13 +60,14 @@ export function StackExplorer() {
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.2 }}
           >
-            <h3 className="text-2xl">{current.name}</h3>
+            <p className="caption text-brand mb-3">Layer 0{active + 1} / 04</p>
+            <h3 className="text-3xl">{current.name}</h3>
             <p className="mt-3 text-muted">{current.summary}</p>
             <ul className="mt-5 divide-y divide-line border-y border-line">
               {current.deliverables.map((item) => <li key={item} className="py-2.5">{item}</li>)}
             </ul>
-            <Link href={`/solutions#${current.id}`} className="mt-5 inline-block font-display text-sm font-semibold text-brand underline-offset-4 hover:underline">
-              More about {current.name.toLowerCase()}
+            <Link href={`/solutions#${current.id}`} className="text-link mt-6">
+              Explore this layer <Icon name="arrow" size={17} />
             </Link>
           </motion.div>
         </AnimatePresence>

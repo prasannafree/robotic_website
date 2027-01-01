@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "./Icon";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 export type Field = {
@@ -14,13 +15,13 @@ export type Field = {
   options?: { value: string; label: string }[];
 };
 
-type Props = { endpoint: string; fields: Field[]; submitLabel: string; success: { title: string; text: string } };
+type Props = { area?: string; endpoint: string; fields: Field[]; submitLabel: string; success: { title: string; text: string } };
 type ApiError = { error?: { message?: string; fields?: Record<string, string> } };
 
 const unavailable = "We couldn't send your message. Your text is still here, so please try again in a moment.";
 
 /** Posts its fields as JSON to the Go API and shows the API's validation messages beside each field. */
-export function ApiForm({ endpoint, fields, submitLabel, success }: Props) {
+export function ApiForm({ area, endpoint, fields, submitLabel, success }: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -56,7 +57,8 @@ export function ApiForm({ endpoint, fields, submitLabel, success }: Props) {
 
   if (status === "sent") {
     return (
-      <div ref={done} tabIndex={-1} role="status" className="rounded-2xl border border-brand bg-panel p-8 outline-none">
+      <div ref={done} tabIndex={-1} role="status" className="rounded-xl border border-brand bg-panel p-8 outline-none">
+        <span className="mb-5 block text-brand"><Icon name="check" size={32} /></span>
         <h2 className="text-2xl">{success.title}</h2>
         <p className="mt-3 text-muted">{success.text}</p>
       </div>
@@ -64,7 +66,7 @@ export function ApiForm({ endpoint, fields, submitLabel, success }: Props) {
   }
 
   return (
-    <form ref={form} onSubmit={submit} className="grid gap-5 rounded-2xl border border-line bg-panel p-6 sm:p-8">
+    <form ref={form} onSubmit={submit} className="request-form">
       {fields.map((field) => {
         const error = errors[field.name];
         const describedBy = error ? `${field.name}-error` : field.hint ? `${field.name}-hint` : undefined;
@@ -77,16 +79,16 @@ export function ApiForm({ endpoint, fields, submitLabel, success }: Props) {
           "aria-describedby": describedBy,
         };
         return (
-          <div key={field.name}>
+          <div key={field.name} className={["name", "email"].includes(field.name) ? "" : "sm:col-span-2"}>
             <label htmlFor={field.name} className="mb-1.5 block font-display text-sm font-semibold">
               {field.label}
               {!field.required && <span className="font-normal text-muted"> (optional)</span>}
             </label>
             {field.type === "textarea" ? (
-              <textarea {...shared} rows={6} maxLength={field.maxLength} />
+              <textarea {...shared} rows={5} maxLength={field.maxLength} />
             ) : field.type === "select" ? (
-              <select {...shared} defaultValue="">
-                <option value="" disabled>Choose one</option>
+              <select key={area ?? field.name} {...shared} defaultValue={area ?? ""}>
+                <option key="prompt" value="" disabled>Choose one</option>
                 {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             ) : (
@@ -107,13 +109,13 @@ export function ApiForm({ endpoint, fields, submitLabel, success }: Props) {
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
-      {message && <p role="alert" className="text-danger">{message}</p>}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      {message && <p role="alert" className="text-danger sm:col-span-2">{message}</p>}
+      <div className="grid gap-4 sm:col-span-2">
         <button type="submit" className="btn btn-fill" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : submitLabel}
+          {status === "sending" ? "Sending…" : submitLabel}<Icon name="arrow" />
         </button>
-        <p className="text-sm text-muted">
-          We only use your details to reply. <Link href="/privacy" className="underline underline-offset-4 hover:text-brand">Privacy</Link>
+        <p className="text-center text-xs text-muted">
+          How we use your details · <Link href="/privacy" className="underline underline-offset-4 hover:text-brand">Privacy</Link>
         </p>
       </div>
     </form>

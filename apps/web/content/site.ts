@@ -1,20 +1,19 @@
-// Company-wide details. Text in [square brackets] is a placeholder to replace.
+// Working identity. Add verified contact details here to show them on the site.
 export const site = {
-  name: "yourbrand",
-  tagline: "Robotics problems, solved end to end",
-  description:
-    "We design and build robotics solutions: mechanical hardware, electronics, software and autonomy.",
+  name: "Axisform",
+  tagline: "Robotics for the real world",
+  description: "We design, prototype and integrate robots, from custom grippers and electronics to perception and control software.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  email: "hello@example.com",
-  phone: "[Phone number]",
-  address: "[Street, city, country]",
+  email: "",
+  phone: "",
+  address: "",
   nav: [
     { label: "Home", href: "/" },
     { label: "Solutions", href: "/solutions" },
+    { label: "Projects", href: "/projects" },
     { label: "About Us", href: "/about" },
     { label: "Contact Us", href: "/contact" },
   ],
   cta: { label: "Start a Project", href: "/start-a-project" },
-  // Add entries such as { label: "LinkedIn", href: "https://..." } to show them in the footer.
   social: [] as { label: string; href: string }[],
 };

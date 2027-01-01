@@ -1,34 +1,33 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { Logo } from "./Logo";
+import { Icon } from "./Icon";
 import { site } from "@/content/site";
+import { solutions } from "@/content/solutions";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-well">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-[1.6fr_1fr_1fr]">
-        <div>
+    <footer>
+      <div className="wrap grid grid-cols-2 gap-10 py-16 md:grid-cols-[1.7fr_1fr_1fr]">
+        <div className="max-md:col-span-2">
           <Logo />
-          <p className="mt-4 max-w-[36ch] text-muted">{site.description}</p>
+          <p className="mt-4 max-w-[34ch] text-muted">{site.description}</p>
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          {site.social.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
         </div>
         <nav aria-label="Footer">
-          <ul className="space-y-2">
-            {[...site.nav, site.cta, { label: "Privacy", href: "/privacy" }].map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="text-muted transition-colors hover:text-brand">{item.label}</Link>
-              </li>
-            ))}
-          </ul>
+          <p className="caption">Explore</p>
+          {site.nav.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
         </nav>
-        <address className="space-y-2 not-italic text-muted">
-          <p><a href={`mailto:${site.email}`} className="transition-colors hover:text-brand">{site.email}</a></p>
-          <p>{site.phone}</p>
-          <p>{site.address}</p>
-          {site.social.map((item) => (
-            <p key={item.href}><a href={item.href} className="transition-colors hover:text-brand">{item.label}</a></p>
-          ))}
-        </address>
+        <nav aria-label="Capabilities">
+          <p className="caption">Expertise</p>
+          {solutions.map(item => <Link key={item.id} href={`/solutions#${item.id}`}>{item.name}</Link>)}
+        </nav>
       </div>
-      <p className="wrap border-t border-line py-6 text-sm text-muted">© {new Date().getFullYear()} {site.name}</p>
+      <div className="wrap flex flex-wrap items-center justify-between gap-5 border-t border-line py-6 text-sm text-muted">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <Link href="/privacy">Privacy</Link>
+        <a href="#main" className="inline-flex items-center gap-2">Back to top <Icon name="up" size={16} /></a>
+      </div>
     </footer>
   );
 }

@@ -25,16 +25,19 @@ No database is needed locally. Submissions stay in memory and disappear when the
 
 ## Change the content
 
-Placeholders are written in [square brackets]. Search for `[` in `apps/web/content` to find them.
+Axisform is the working brand. The examples are concept studies with generated images,
+not client case studies. Contact details stay hidden until you fill them in.
 
 | To change | Edit |
 |---|---|
 | Company name, email, phone, menu | `apps/web/content/site.ts` |
 | Logo | `apps/web/components/Logo.tsx` and `apps/web/app/icon.svg` |
 | Colours and fonts | `apps/web/app/globals.css` (fonts load in `app/layout.tsx`) |
-| Home page text and projects | `apps/web/content/home.ts` |
+| Home page and process | `apps/web/content/home.ts` |
+| Project concepts and illustrations | `apps/web/content/projects.ts` and `apps/web/public/studio` |
+| Solutions finder | `apps/web/components/Finder.tsx` |
 | Solutions | `apps/web/content/solutions.ts` |
-| Story and team | `apps/web/content/about.ts` |
+| Studio principles | `apps/web/content/about.ts` |
 | Privacy text | `apps/web/app/privacy/page.tsx` |
 | 3D arm and 3D robot | `apps/web/components/three/Arm3D.tsx` and `Robot3D.tsx` |
 | Form fields | the page in `apps/web/app`, plus `model.go` and `store.go` in `apps/api/internal` |
@@ -45,9 +48,14 @@ If you add, remove or rename a solution `id`, update `allowedAreas` in
 ## 3D scenes
 
 The models are built in code with Three.js, so there are no model files to license. Each scene
-loads only when it is about to be seen and stops drawing when it is off screen. Visitors who ask
-their device for less motion get a still scene. A still picture from `public/3d` shows while 3D
-loads, and stays if 3D can't run.
+loads only when it is about to be seen and stops drawing when it is off screen. Move the pointer
+over the arm to steer it and hold the mouse button to close the gripper. Inspect switches to an
+annotated still. Adjust its marker positions in `HeroArm.tsx` if the resting pose changes. Drag the robot to turn it
+or use the layer tabs to highlight a part. Reduced motion turns off automatic movement.
+
+`Stage.tsx` defines the studio lights and reflections. `Hardware.tsx` contains the shared finishes
+and fasteners. The stills in `public/3d` cover loading and devices without WebGL. Each layer has
+its own still so the tabs keep working when 3D is unavailable.
 
 After changing a scene or the brand colour, update the pictures: start the site, then run
 `npm run posters` in `apps/web`.
@@ -117,7 +125,7 @@ If Services does not work for the Go app, create two Vercel projects with the ro
 
 ## Before launch
 
-- [ ] Replace every [placeholder] and the sample email address
+- [ ] Confirm the studio name, contact details and project descriptions
 - [ ] Confirm the services and tools listed on the Solutions page are ones you really offer
 - [ ] Have the privacy page checked
 - [ ] Add a firewall rate limit to `/api/v1/*`, on top of the API's own limit

@@ -1,20 +1,17 @@
-import type { Metadata } from "next";
-import { site } from "@/content/site";
+import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata = { title: "Privacy" };
 
-// Draft. Have someone qualified check this for your country before launch.
 export default function PrivacyPage() {
   return (
     <article className="wrap section">
-      <h1 className="page-title">Privacy</h1>
-      <div className="mt-10 max-w-[65ch] space-y-8 [&_h2]:mb-2 [&_h2]:text-xl">
-        <p>[Draft: confirm every section and add the date before launch.]</p>
-        <section><h2>What we collect</h2><p>When you send a form, we store your name, email address, message and, if you give it, your company name.</p></section>
-        <section><h2>Why we use it</h2><p>We use these details to reply to you and discuss your project.</p></section>
-        <section><h2>How long we keep it</h2><p>[State how long you keep form submissions.]</p></section>
-        <section><h2>Who processes it</h2><p>[List your hosting and database providers.]</p></section>
-        <section><h2>Your choices</h2><p>To see, correct or delete your details, write to <a href={`mailto:${site.email}`} className="text-brand underline underline-offset-4">{site.email}</a>.</p></section>
+      <p className="eyebrow">Draft notice</p>
+      <h1 className="page-title">Privacy<span>.</span></h1>
+      <div className="mt-10 max-w-[65ch] space-y-8 [&_h2]:mb-3 [&_h2]:text-2xl [&_p]:text-muted">
+        <section><h2>Information you send</h2><p>The forms collect your name, email address and message. Project requests also include the selected service, project description and any company name you provide.</p></section>
+        <section><h2>How we use it</h2><p>We use these details to reply to you and discuss your project. Please leave passwords and confidential design files out of your message.</p></section>
+        <section><h2>Storage and retention</h2><p>This draft is awaiting confirmation of the hosting provider, database provider and retention period.</p></section>
+        <section><h2>Questions and requests</h2><p>To ask about your submission or request a correction or deletion, use the <Link className="text-brand underline underline-offset-4" href="/contact">contact form</Link>.</p></section>
       </div>
     </article>
   );

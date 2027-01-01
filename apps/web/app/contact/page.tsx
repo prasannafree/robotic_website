@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ApiForm, type Field } from "@/components/ApiForm";
+import { Icon } from "@/components/Icon";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = { title: "Contact Us", description: `Get in touch with ${site.name}.` };
@@ -13,24 +14,23 @@ const fields: Field[] = [
 
 export default function ContactPage() {
   return (
-    <div className="wrap section grid gap-12 lg:grid-cols-2 lg:gap-20">
+    <div className="wrap section split items-start">
       <div>
-        <h1 className="page-title">Contact us</h1>
-        <p className="lead mt-6">
-          Ask a general question here. If you have a robotics problem to solve,{" "}
-          <Link href={site.cta.href} className="text-brand underline underline-offset-4">start a project</Link> instead.
-        </p>
-        <dl className="mt-10 space-y-5">
-          <div><dt className="text-sm text-muted">Email</dt><dd className="text-lg"><a href={`mailto:${site.email}`} className="hover:text-brand">{site.email}</a></dd></div>
-          <div><dt className="text-sm text-muted">Phone</dt><dd className="text-lg">{site.phone}</dd></div>
-          <div><dt className="text-sm text-muted">Address</dt><dd className="text-lg">{site.address}</dd></div>
-        </dl>
+        <p className="eyebrow">Contact us</p>
+        <h1 className="page-title">Let’s talk<span>.</span></h1>
+        <p className="lead mt-6">Ask a question about the studio or tell us what you’re exploring. We’ll reply by email.</p>
+        <Link href={site.cta.href} className="text-link mt-8">Have a project brief? <Icon name="launch" /></Link>
+        <address className="mt-10 space-y-2 not-italic text-muted">
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          {site.phone && <p>{site.phone}</p>}
+          {site.address && <p>{site.address}</p>}
+        </address>
       </div>
       <ApiForm
         endpoint="/api/v1/contact"
         fields={fields}
         submitLabel="Send message"
-        success={{ title: "Message sent", text: "Thank you. We'll reply to the email address you gave us." }}
+        success={{ title: "Message sent", text: "Thank you. We’ll reply to the email address you gave us." }}
       />
     </div>
   );

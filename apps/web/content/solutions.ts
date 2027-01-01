@@ -2,7 +2,7 @@
 // Used by the home page explorer, the Solutions page and the project form.
 // If you change an id, change allowedAreas in apps/api/internal/projectrequest/model.go too.
 export type Solution = {
-  id: string;
+  id: "software" | "autonomy" | "electronics" | "mechanical";
   name: string;
   summary: string;
   problem: string;
@@ -53,7 +53,7 @@ export const solutions: Solution[] = [
   {
     id: "mechanical",
     name: "Mechanical hardware",
-    summary: "The physical robot: frame, joints, grippers and enclosures.",
+    summary: "The frame, joints, grippers and enclosures that carry the load.",
     problem: "Off-the-shelf parts almost fit the job, and the workarounds keep piling up.",
     deliverables: [
       "Concept and detailed CAD design",

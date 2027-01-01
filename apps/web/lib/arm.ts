@@ -1,5 +1,5 @@
 // Geometry of the 3D hero arm. The base sits at the origin and y points up.
-export const ARM = { shoulderHeight: 1.25, upper: 1.6, fore: 1.3, hand: 0.38 };
+export const ARM = { shoulderHeight: 1.14, upper: 1.66, fore: 1.38, hand: 0.76 };
 const REACH = ARM.fore + ARM.hand;
 
 export type Point3 = { x: number; y: number; z: number };

@@ -26,24 +26,28 @@ const fields: Field[] = [
   },
 ];
 
-export default function StartProjectPage() {
+export default async function StartProjectPage({ searchParams }: { searchParams: Promise<{ area?: string }> }) {
+  const { area } = await searchParams;
+  const selected = solutions.find(item => item.id === area);
   return (
-    <div className="wrap section grid gap-12 lg:grid-cols-2 lg:gap-20">
+    <div className="wrap section split items-start">
       <div>
-        <h1 className="page-title">Start a project</h1>
+        <p className="eyebrow">Project brief</p>
+        <h1 className="page-title">Start a project<span>.</span></h1>
         <p className="lead mt-6">{closing.text}</p>
-        <h2 className="mt-12 text-xl">What happens next</h2>
-        <ol className="mt-4 list-decimal space-y-3 pl-5 text-muted marker:font-bold marker:text-brand">
-          <li>We read your request and reply by email.</li>
+        <h2 className="mt-12 text-2xl">What happens next</h2>
+        <ol className="next-steps">
+          <li>We review your brief and reply by email.</li>
           <li>We arrange a call to understand the task and the site.</li>
-          <li>We suggest a first step and what it would involve.</li>
+          <li>We suggest a first test and explain what it involves.</li>
         </ol>
       </div>
       <ApiForm
+        area={selected?.id}
         endpoint="/api/v1/project-requests"
         fields={fields}
         submitLabel="Send request"
-        success={{ title: "Request sent", text: "Thank you. We'll read it and reply to the email address you gave us." }}
+        success={{ title: "Request sent", text: "Thank you. We’ll read your brief and reply to the email address you gave us." }}
       />
     </div>
   );

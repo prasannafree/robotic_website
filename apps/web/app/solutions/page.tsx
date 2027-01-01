@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import { CallToAction } from "@/components/CallToAction";
 import { SolutionsRobot } from "@/components/SolutionsRobot";
+import { Finder } from "@/components/Finder";
+import { Icon } from "@/components/Icon";
 import { solutions } from "@/content/solutions";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Solutions",
   description: "Software, autonomy, electronics and mechanical hardware for robots.",
 };
@@ -11,35 +13,36 @@ export const metadata: Metadata = {
 export default function SolutionsPage() {
   return (
     <>
-      <header className="wrap section pb-12">
-        <h1 className="page-title max-w-[14ch]">Every layer of the robot</h1>
-        <p className="lead mt-6">Start with the layer that is causing trouble. We can take on the others when you need them.</p>
-        <nav aria-label="Solutions" className="mt-8 flex flex-wrap gap-3">
-          {solutions.map((solution) => (
-            <a key={solution.id} href={`#${solution.id}`} className="rounded-full border border-line-strong px-4 py-2 font-display text-sm font-semibold transition-colors hover:border-brand hover:text-brand">
-              {solution.name}
-            </a>
-          ))}
-        </nav>
+      <header className="wrap section split items-center">
+        <div>
+          <p className="eyebrow">Solutions</p>
+          <h1 className="page-title">Where are you stuck<span>?</span></h1>
+          <p className="lead mt-6">Pick the problem you recognise for a suggested first step, or browse the four areas we work in.</p>
+          <nav aria-label="Solutions" className="mt-9 grid gap-3">
+            {solutions.map(item => (
+              <a href={`#${item.id}`} key={item.id} className="text-link w-fit"><Icon name="down" size={16} />{item.name}</a>
+            ))}
+          </nav>
+        </div>
+        <Finder />
       </header>
-      <div className="border-t border-line">
+      <div className="border-t border-line bg-well">
         <div className="wrap grid gap-x-16 lg:grid-cols-2">
           <div className="max-lg:hidden">
-            <SolutionsRobot className="sticky top-24 h-[calc(100svh-7rem)] max-h-[44rem]" />
+            <SolutionsRobot className="sticky top-[max(6rem,calc(50svh-15rem))] mx-auto aspect-square w-full max-w-[calc(100svh-7rem)]" />
           </div>
           <div className="divide-y divide-line">
-            {solutions.map((solution) => (
-              <section key={solution.id} id={solution.id} className="py-16 lg:min-h-[80svh] lg:py-24">
-                <h2 className="title">{solution.name}</h2>
-                <p className="mt-4 text-lg text-muted">{solution.summary}</p>
-                <h3 className="mt-10 text-lg text-brand">The problem</h3>
-                <p className="mt-2 text-lg">{solution.problem}</p>
-                <h3 className="mt-8 text-lg text-brand">What we deliver</h3>
-                <ul className="mt-2 divide-y divide-line border-y border-line">
-                  {solution.deliverables.map((item) => <li key={item} className="py-3">{item}</li>)}
+            {solutions.map((item, i) => (
+              <section key={item.id} id={item.id} className="py-16 lg:min-h-[80svh] lg:py-24">
+                <p className="eyebrow">Layer 0{i + 1} / 04</p>
+                <h2 className="title">{item.name}</h2>
+                <p className="lead mt-5">{item.summary}</p>
+                <h3 className="mt-10 text-xl">What we deliver</h3>
+                <ul className="mt-4 divide-y divide-line border-y border-line">
+                  {item.deliverables.map(line => <li key={line} className="flex items-center gap-3 py-3"><span className="text-brand"><Icon name="check" size={16} /></span>{line}</li>)}
                 </ul>
-                <h3 className="mt-8 text-lg text-brand">Tools we use</h3>
-                <p className="mt-2">{solution.tools.join(", ")}</p>
+                <p className="caption mt-6 text-muted">{item.tools.join(" · ")}</p>
+                <Link href={`/start-a-project?area=${item.id}`} className="text-link mt-9">Discuss this service <Icon name="launch" size={18} /></Link>
               </section>
             ))}
           </div>
