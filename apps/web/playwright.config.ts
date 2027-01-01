@@ -5,13 +5,16 @@ import { defineConfig, devices } from "@playwright/test";
 // set PW_CHANNEL=chrome to use Chrome instead of Edge.
 const channel = process.env.PW_CHANNEL ?? "msedge";
 
+// Draw 3D on the graphics card. Without one, drawing is much slower: run the tests one at a time with --workers=1.
+const launchOptions = { args: ["--enable-gpu", "--ignore-gpu-blocklist"] };
+
 export default defineConfig({
   testDir: "./tests",
   timeout: 20_000,
   fullyParallel: true,
   workers: 4,
   reporter: "list",
-  use: { baseURL: "http://localhost:3100", channel },
+  use: { baseURL: "http://localhost:3100", channel, launchOptions },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
     { name: "mobile", use: { ...devices["Pixel 7"], channel } },

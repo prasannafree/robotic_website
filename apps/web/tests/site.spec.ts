@@ -1,4 +1,37 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+// 3D starts slowly on computers without a graphics card, so give it longer than other checks.
+const sceneTimeout = 25_000;
+
+/** Waits until a section's 3D scene has loaded and fully faded in. */
+async function sceneReady(page: Page, section: string) {
+  const scene = page.locator(`${section} [data-3d]`);
+  await expect(scene).toHaveAttribute("data-3d", "ready", { timeout: sceneTimeout });
+  await expect(scene.locator("img")).toHaveCSS("opacity", "0");
+  await scene.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  return scene;
+}
+
+/**
+ * Counts the pixels that clearly differ between two screenshots. Graphics cards can round the same
+ * picture differently by one colour level, so tiny differences don't count as movement.
+ */
+function changedPixels(page: Page, before: Buffer, after: Buffer) {
+  return page.evaluate(async (images) => {
+    const [a, b] = await Promise.all(images.map(async (image) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(image), (char) => char.charCodeAt(0))]));
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, bitmap.width, bitmap.height);
+    }));
+    if (a.width !== b.width || a.height !== b.height) throw new Error("The screenshots are different sizes");
+    let changed = 0;
+    for (let i = 0; i < a.data.length; i += 4) {
+      if ([0, 1, 2].some((channel) => Math.abs(a.data[i + channel] - b.data[i + channel]) > 8)) changed++;
+    }
+    return changed;
+  }, [before.toString("base64"), after.toString("base64")]);
+}
 
 const pages = ["/", "/solutions", "/projects", "/projects/precision-grip", "/projects/motor-diagnostics", "/projects/aisle-navigation", "/about", "/contact", "/start-a-project", "/privacy"];
 
@@ -31,6 +64,7 @@ test("concept and symptom selections carry over into an editable project brief",
 });
 
 test("arm inspection explains individual parts and returns to the live view", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -39,7 +73,7 @@ test("arm inspection explains individual parts and returns to the live view", as
   await expect(page.getByText(/Bending this joint/)).toBeVisible();
   await page.getByRole("button", { name: "3D view" }).click();
   await expect(page.getByRole("button", { name: "Elbow joint" })).toHaveCount(0);
-  await expect(page.locator("#top img")).toHaveCSS("opacity", "0");
+  await sceneReady(page, "#top");
 });
 
 test("unknown pages show the not found page", async ({ page }) => {
@@ -112,9 +146,9 @@ test("mobile menu opens, navigates and closes", async ({ page, isMobile }) => {
 });
 
 test("the 3D arm loads and follows the mouse", async ({ page, isMobile }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
-  const scene = page.locator("#top [data-3d]");
-  await expect(scene).toHaveAttribute("data-3d", "ready");
+  const scene = await sceneReady(page, "#top");
   await expect(scene.locator("canvas")).toBeVisible();
   if (isMobile) return;
   const rect = (await scene.boundingBox())!;
@@ -123,32 +157,32 @@ test("the 3D arm loads and follows the mouse", async ({ page, isMobile }) => {
   const left = await scene.screenshot();
   await page.mouse.move(rect.x + rect.width * 0.8, rect.y + rect.height * 0.7);
   await page.waitForTimeout(2000);
-  expect(left.equals(await scene.screenshot())).toBe(false);
+  expect(await changedPixels(page, left, await scene.screenshot())).toBeGreaterThan(1000);
 });
 
 test("the 3D robot loads when scrolled to", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
   await expect(page.locator("#stack canvas")).toHaveCount(0);
   await page.locator("#stack").scrollIntoViewIfNeeded();
-  await expect(page.locator("#stack [data-3d]")).toHaveAttribute("data-3d", "ready");
+  await sceneReady(page, "#stack");
 });
 
 test("reduced motion holds the arm still and keeps the layers selectable", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const scene = page.locator('#top [data-3d="ready"]');
-  await expect(scene).toBeVisible();
+  const scene = await sceneReady(page, "#top");
   const still = await scene.screenshot();
   await scene.hover();
   await page.waitForTimeout(300);
-  expect(still.equals(await scene.screenshot())).toBe(true);
-  const robot = page.locator('#stack [data-3d="ready"] canvas');
+  expect(await changedPixels(page, still, await scene.screenshot())).toBe(0);
   await page.locator("#stack").scrollIntoViewIfNeeded();
-  await expect(robot).toBeVisible();
+  const robot = (await sceneReady(page, "#stack")).locator("canvas");
   const first = await robot.screenshot();
   await page.getByRole("tab", { name: "Mechanical hardware" }).click();
   await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Mechanical hardware" })).toBeVisible();
-  expect(first.equals(await robot.screenshot())).toBe(false);
+  await expect.poll(async () => changedPixels(page, first, await robot.screenshot())).toBeGreaterThan(1000);
 });
 
 test("still pictures stay when 3D is unavailable", async ({ page }) => {
